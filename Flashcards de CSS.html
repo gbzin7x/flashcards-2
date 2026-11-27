@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de CSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. VARIÁVEIS (paleta e medidas em um só lugar)
+   ========================================================= */
+:root {
+  --papel: #f4f7fb;
+  --linha-grade: #dbe4f0;
+  --tinta: #17274a;
+  --tinta-suave: #5a6985;
+  --azul-pauta: #bcd0ee;
+  --vermelho-margem: #e0525e;
+  --marca-texto: #ffe066;
+  --verde: #2f9e6b;
+  --branco: #ffffff;
+  --raio: 14px;
+  --fonte: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: var(--fonte);
+  color: var(--tinta);
+  background-color: var(--papel);
+  /* fundo de caderno quadriculado feito só com CSS */
+  background-image:
+    linear-gradient(var(--linha-grade) 1px, transparent 1px),
+    linear-gradient(90deg, var(--linha-grade) 1px, transparent 1px);
+  background-size: 28px 28px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+h1 { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; }
+
+header { margin-bottom: 24px; }
+header p { color: var(--tinta-suave); }
+
+/* =========================================================
+   3. PROGRESSO
+   ========================================================= */
+.progresso { margin-bottom: 20px; }
+.progresso-texto { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; }
+.barra { height: 10px; background: var(--branco); border: 2px solid var(--tinta); border-radius: 99px; overflow: hidden; }
+.barra-preenchida { height: 100%; width: 0; background: var(--verde); transition: width 0.4s ease; }
+
+/* =========================================================
+   4. O CARTÃO 3D (a parte principal do projeto)
+   ========================================================= */
+.cena {
+  perspective: 1200px;          /* dá a profundidade do giro */
+  height: 280px;
+  margin-bottom: 20px;
+}
+
+.cartao {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transform-style: preserve-3d; /* mantém as duas faces em 3D */
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.cartao.virado { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 32px;
+  border: 2px solid var(--tinta);
+  border-radius: var(--raio);
+  box-shadow: 6px 6px 0 var(--tinta);
+  backface-visibility: hidden;   /* esconde a face que está de costas */
+  -webkit-backface-visibility: hidden;
+  text-align: center;
+}
+
+/* frente: ficha de papel com pauta azul e margem vermelha */
+.frente {
+  background-color: var(--branco);
+  background-image:
+    linear-gradient(var(--vermelho-margem), var(--vermelho-margem)),
+    repeating-linear-gradient(transparent 0 31px, var(--azul-pauta) 31px 33px);
+  background-size: 100% 4px, 100% 100%;
+  background-repeat: no-repeat, repeat;
+  background-position: 0 44px, 0 0;
+}
+
+/* verso: cor de marca-texto */
+.verso {
+  background: var(--marca-texto);
+  transform: rotateY(180deg);   /* já começa virado para trás */
+}
+
+.rotulo { font-size: 0.9rem; color: var(--tinta-suave); margin-bottom: 10px; }
+.texto  { font-size: clamp(1.15rem, 3.6vw, 1.6rem); font-weight: 600; }
+.verso .texto { font-weight: 400; }
+.verso .rotulo { color: var(--tinta); }
+.cartao span { display: block; }
+
+.cartao:focus-visible { outline: 3px solid var(--vermelho-margem); outline-offset: 6px; border-radius: var(--raio); }
+
+/* =========================================================
+   5. BOTÕES
+   ========================================================= */
+.controles, .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+button.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  color: var(--tinta);
+  background: var(--branco);
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+button.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--tinta); }
+button.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--tinta); }
+button.btn:focus-visible { outline: 3px solid var(--vermelho-margem); outline-offset: 3px; }
+button.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 var(--tinta); }
+
+.btn.sei    { background: #c9f0dc; }
+.btn.revisar { background: #ffd9dc; }
+.btn.ativo  { background: var(--marca-texto); }
+
+/* =========================================================
+   6. GERENCIAR CARTÕES (formulário + lista)
+   ========================================================= */
+.gerenciar {
+  margin-top: 40px;
+  padding: 20px;
+  background: var(--branco);
+  border: 2px solid var(--tinta);
+  border-radius: var(--raio);
+}
+
+.form { display: grid; gap: 10px; margin-bottom: 20px; }
+.form label { font-size: 0.9rem; color: var(--tinta-suave); display: grid; gap: 4px; }
+.form input, .form textarea {
+  font: inherit;
+  color: var(--tinta);
+  padding: 10px 12px;
+  border: 2px solid var(--tinta);
+  border-radius: 8px;
+  background: var(--papel);
+  resize: vertical;
+}
+.form input:focus-visible, .form textarea:focus-visible { outline: 3px solid var(--marca-texto); }
+.form .btn { justify-self: start; }
+.aviso { min-height: 1.4em; font-size: 0.95rem; color: var(--vermelho-margem); font-weight: 600; }
+.acoes.topo { margin-top: 16px; }
+
+.lista { list-style: none; padding: 0; display: grid; gap: 8px; }
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--azul-pauta);
+  border-radius: 10px;
+}
+.lista .pergunta { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.selo { font-size: 0.8rem; padding: 2px 10px; border-radius: 99px; border: 2px solid var(--tinta); background: #ffd9dc; white-space: nowrap; }
+.selo.ok { background: #c9f0dc; }
+.lista .remover { font: inherit; padding: 4px 10px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--branco); cursor: pointer; color: var(--tinta); }
+.lista .remover:hover { background: #ffd9dc; }
+.vazio { color: var(--tinta-suave); }
+
+/* =========================================================
+   7. RESPONSIVO E ACESSIBILIDADE
+   ========================================================= */
+@media (max-width: 520px) {
+  .cena { height: 240px; }
+  .face { padding: 20px; }
+  .gerenciar { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao, .barra-preenchida, button.btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Flashcards de CSS</h1>
+    <p>Clique no cartão (ou aperte Enter) para ver a resposta. Use as setas do teclado para navegar.</p>
+  </header>
+
+  <!-- Progresso -->
+  <section class="progresso" aria-label="Progresso de estudo">
+    <div class="progresso-texto">
+      <span id="contador">Cartão 0 de 0</span>
+      <span id="dominados">0 dominados</span>
+    </div>
+    <div class="barra"><div class="barra-preenchida" id="barra"></div></div>
+  </section>
+
+  <!-- Cartão -->
+  <section class="cena" aria-live="polite">
+    <button class="cartao" id="cartao" type="button" aria-label="Virar cartão">
+      <span class="face frente">
+        <span class="rotulo">Pergunta</span>
+        <span class="texto" id="pergunta"></span>
+      </span>
+      <span class="face verso">
+        <span class="rotulo">Resposta</span>
+        <span class="texto" id="resposta"></span>
+      </span>
+    </button>
+  </section>
+
+  <!-- Controles de navegação -->
+  <div class="controles">
+    <button class="btn" id="anterior" type="button">Anterior</button>
+    <button class="btn" id="virar" type="button">Virar</button>
+    <button class="btn" id="proximo" type="button">Próximo</button>
+  </div>
+
+  <!-- Ações de estudo -->
+  <div class="acoes">
+    <button class="btn sei" id="sei" type="button">Já sei</button>
+    <button class="btn revisar" id="revisar" type="button">Preciso revisar</button>
+    <button class="btn" id="embaralhar" type="button">Embaralhar</button>
+    <button class="btn" id="filtro" type="button" aria-pressed="false">Só os não dominados</button>
+  </div>
+
+  <!-- Gerenciar -->
+  <section class="gerenciar">
+    <h2>Seus cartões</h2>
+    <div class="form">
+      <label>Pergunta
+        <input id="novaPergunta" type="text" maxlength="140" placeholder="Ex.: O que faz o display: flex?">
+      </label>
+      <label>Resposta
+        <textarea id="novaResposta" rows="2" maxlength="280" placeholder="Ex.: Organiza os itens filhos em linha ou coluna."></textarea>
+      </label>
+      <button class="btn" id="adicionar" type="button">Adicionar cartão</button>
+    </div>
+    <ul class="lista" id="lista"></ul>
+    <p class="aviso" id="aviso" role="status"></p>
+    <div class="acoes topo">
+      <button class="btn" id="restaurar" type="button">Restaurar cartões originais</button>
+    </div>
+  </section>
+</main>
+<script>
+/* =========================================================
+   JAVASCRIPT: dados, estado e funções
+   ========================================================= */
+const CHAVE = "flashcards-css-v1";
+
+// Cartões que vêm prontos (tema: CSS)
+const PADRAO = [
+  { q: "Qual propriedade muda a cor do texto?", a: "color" },
+  { q: "O que o box model descreve?", a: "Content, padding, border e margin: as camadas de espaço de todo elemento." },
+  { q: "Como centralizar um item com Flexbox?", a: "display: flex; justify-content: center; align-items: center;" },
+  { q: "Para que serve o position: absolute?", a: "Tira o elemento do fluxo e o posiciona em relação ao ancestral posicionado mais próximo." },
+  { q: "O que são media queries?", a: "Regras (@media) que aplicam estilos conforme o tamanho ou as características da tela." },
+  { q: "Qual a diferença entre classe e id?", a: "A classe (.nome) pode se repetir em vários elementos; o id (#nome) deve ser único na página." },
+  { q: "O que a propriedade transition faz?", a: "Anima a mudança de um valor de CSS ao longo do tempo, em vez de trocar de uma vez." },
+  { q: "O que é CSS Grid?", a: "Um sistema de layout em linhas e colunas, ideal para organizar a página em duas dimensões." }
+].map((c, n) => ({ id: n + 1, q: c.q, a: c.a, sei: false }));
+
+let cartoes = carregar();
+let indice = 0;
+let somenteRevisao = false;
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Armazenamento (localStorage) ---------- */
+function carregar() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE));
+    if (Array.isArray(salvo)) return salvo;
+  } catch (e) { /* se falhar, usa os cartões padrão */ }
+  return structuredClone(PADRAO);
+}
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(cartoes)); } catch (e) {}
+}
+
+/* ---------- Lista de cartões visíveis (respeita o filtro) ---------- */
+function visiveis() {
+  return somenteRevisao ? cartoes.filter(c => !c.sei) : cartoes;
+}
+
+/* ---------- Desenha o cartão atual ---------- */
+let temporizador;
+function desenharCartao() {
+  const lista = visiveis();
+  const cartao = $("cartao");
+  const estavaVirado = cartao.classList.contains("virado");
+  cartao.classList.remove("virado");
+
+  if (lista.length === 0) {
+    $("pergunta").textContent = somenteRevisao
+      ? "Você já domina todos os cartões. Parabéns!"
+      : "Nenhum cartão ainda. Adicione o primeiro abaixo.";
+    $("resposta").textContent = "";
+    return;
+  }
+
+  indice = Math.max(0, Math.min(indice, lista.length - 1));
+  const atual = lista[indice];
+  $("pergunta").textContent = atual.q;
+
+  // espera o cartão desvirar antes de trocar a resposta (evita "espiar")
+  clearTimeout(temporizador);
+  const trocarResposta = () => { $("resposta").textContent = atual.a; };
+  if (estavaVirado) temporizador = setTimeout(trocarResposta, 300);
+  else trocarResposta();
+}
+
+/* ---------- Atualiza progresso e botões ---------- */
+function desenharStatus() {
+  const lista = visiveis();
+  const dominados = cartoes.filter(c => c.sei).length;
+  const total = cartoes.length;
+
+  $("contador").textContent = lista.length ? `Cartão ${indice + 1} de ${lista.length}` : "Sem cartões";
+  $("dominados").textContent = `${dominados} de ${total} dominados`;
+  $("barra").style.width = total ? (dominados / total * 100) + "%" : "0%";
+
+  const vazio = lista.length === 0;
+  ["anterior", "proximo", "virar", "sei", "revisar", "embaralhar"].forEach(id => {
+    $(id).disabled = vazio;
+  });
+  $("filtro").classList.toggle("ativo", somenteRevisao);
+  $("filtro").setAttribute("aria-pressed", somenteRevisao);
+}
+
+/* ---------- Desenha a lista de gerenciamento ---------- */
+function desenharLista() {
+  const ul = $("lista");
+  ul.innerHTML = "";
+  if (cartoes.length === 0) {
+    const p = document.createElement("li");
+    p.className = "vazio";
+    p.textContent = "Nenhum cartão cadastrado.";
+    ul.appendChild(p);
+    return;
+  }
+  cartoes.forEach(c => {
+    const li = document.createElement("li");
+
+    const pergunta = document.createElement("span");
+    pergunta.className = "pergunta";
+    pergunta.textContent = c.q;
+
+    const selo = document.createElement("span");
+    selo.className = "selo" + (c.sei ? " ok" : "");
+    selo.textContent = c.sei ? "Dominado" : "Revisar";
+
+    const botao = document.createElement("button");
+    botao.className = "remover";
+    botao.type = "button";
+    botao.textContent = "Excluir";
+    botao.setAttribute("aria-label", "Excluir cartão: " + c.q);
+    botao.addEventListener("click", () => remover(c.id));
+
+    li.append(pergunta, selo, botao);
+    ul.appendChild(li);
+  });
+}
+
+function desenharTudo() {
+  desenharCartao();
+  desenharStatus();
+  desenharLista();
+}
+
+/* ---------- Mensagem de aviso ---------- */
+function avisar(texto) {
+  $("aviso").textContent = texto;
+}
+
+/* ---------- Ações ---------- */
+function virar() {
+  if (visiveis().length) $("cartao").classList.toggle("virado");
+}
+function mover(passo) {
+  const n = visiveis().length;
+  if (!n) return;
+  indice = (indice + passo + n) % n;   // volta ao início/fim quando acaba
+  desenharCartao();
+  desenharStatus();
+}
+function marcar(sei) {
+  const atual = visiveis()[indice];
+  if (!atual) return;
+  atual.sei = sei;
+  salvar();
+  // com o filtro ligado, o cartão some da lista: o índice já aponta para o próximo
+  desenharTudo();
+  if (!somenteRevisao) mover(1);
+}
+function embaralhar() {
+  // algoritmo de Fisher-Yates
+  for (let i = cartoes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cartoes[i], cartoes[j]] = [cartoes[j], cartoes[i]];
+  }
+  indice = 0;
+  salvar();
+  desenharTudo();
+}
+function adicionar() {
+  const q = $("novaPergunta").value.trim();
+  const a = $("novaResposta").value.trim();
+  if (!q || !a) {
+    avisar("Preencha a pergunta e a resposta.");
+    return;
+  }
+  avisar("");
+  const id = cartoes.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+  cartoes.push({ id, q, a, sei: false });
+  $("novaPergunta").value = "";
+  $("novaResposta").value = "";
+  salvar();
+  desenharTudo();
+}
+function remover(id) {
+  cartoes = cartoes.filter(c => c.id !== id);
+  salvar();
+  desenharTudo();
+}
+let confirmando = false;
+function restaurar() {
+  // primeiro clique pede confirmação; o segundo restaura
+  if (!confirmando) {
+    confirmando = true;
+    avisar("Isso apaga seus cartões. Clique de novo em Restaurar para confirmar.");
+    setTimeout(() => { confirmando = false; avisar(""); }, 4000);
+    return;
+  }
+  confirmando = false;
+  avisar("");
+  cartoes = structuredClone(PADRAO);
+  indice = 0;
+  somenteRevisao = false;
+  salvar();
+  desenharTudo();
+}
+
+/* ---------- Eventos ---------- */
+function iniciar() {
+  $("cartao").addEventListener("click", virar);
+  $("virar").addEventListener("click", virar);
+  $("anterior").addEventListener("click", () => mover(-1));
+  $("proximo").addEventListener("click", () => mover(1));
+  $("sei").addEventListener("click", () => marcar(true));
+  $("revisar").addEventListener("click", () => marcar(false));
+  $("embaralhar").addEventListener("click", embaralhar);
+  $("filtro").addEventListener("click", () => { somenteRevisao = !somenteRevisao; indice = 0; desenharTudo(); });
+  $("adicionar").addEventListener("click", adicionar);
+  $("restaurar").addEventListener("click", restaurar);
+
+  // atalhos de teclado (não atrapalham quando você está digitando)
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.key === "ArrowRight") mover(1);
+    if (e.key === "ArrowLeft") mover(-1);
+  });
+
+  desenharTudo();
+}
+
+// roda quando a página estiver pronta
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", iniciar);
+} else {
+  iniciar();
+}
+</script>
+</body>
+</html>
